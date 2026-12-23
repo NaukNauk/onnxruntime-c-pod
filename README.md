@@ -36,4 +36,20 @@ swift package compute-checksum onnxruntime.xcframework.zip
 Use a new release tag for the updated archive so that consumers pinned to the original `1.20.0` URL and
 checksum can still resolve it.
 
+### Static library release
+
+The `1.20.0-static.1` release holds an `onnxruntime.xcframework.zip` with static libraries instead of frameworks. Its
+SwiftPM checksum is `7ef7c67fbe4ca09412c2808793fe873db96381980cb0cfcb8ed9751996c00b29`.
+
+- **Why.** Xcode embeds a framework from a SwiftPM binary target even when it is static, and App Store Connect validates
+  that framework's `Info.plist`. A library xcframework has no framework, so nothing is embedded and the plist values
+  above no longer matter.
+- **Libraries.** The iOS device and simulator archives are the framework binaries above, byte for byte. The macOS
+  slice is not included.
+- **Headers.** The C and C++ headers sit under `Headers/onnxruntime/`. `onnxruntime-objc` built with `SPM_BUILD`
+  includes them as `<onnxruntime/...>`.
+
+`scripts/package_static_xcframework.sh <output.zip>` rebuilds the archive from `onnxruntime.xcframework` and prints
+the SwiftPM checksum of the ZIP. Consumers pin the checksum of the published asset.
+
 ONNX Runtime is MIT licensed; see `LICENSE`.
